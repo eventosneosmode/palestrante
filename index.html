@@ -44,7 +44,7 @@ textarea{min-height:104px;resize:vertical}
 textarea.big{min-height:230px}
 input::placeholder,textarea::placeholder{color:#a39dc2}
 input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(109,63,224,.18)}
-input:focus-visible,textarea:focus-visible,button:focus-visible,.filebtn:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+input:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .invalid{border-color:var(--err)!important}
 .error{color:var(--err);font-size:.85rem;margin-top:4px;display:none}
 .error.on{display:block}
@@ -54,13 +54,6 @@ input:focus-visible,textarea:focus-visible,button:focus-visible,.filebtn:focus-w
 .req{font-size:.85rem;color:#6b6490;margin:0 0 16px}
 .notice{margin:0 0 10px;padding:10px 12px;border-left:4px solid var(--accent);border-radius:8px;background:rgba(109,63,224,.1);color:#3b3560;font-size:.88rem}
 .notice strong{color:var(--accent)}
-.file{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.filebtn{position:relative;display:inline-block;padding:11px 16px;border:1.5px dashed var(--accent);border-radius:14px;background:#fff;color:var(--accent);font-weight:600;font-size:.95rem;cursor:pointer}
-.filebtn input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.filebtn.invalid{border-color:var(--err)!important}
-.preview{display:none;width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid var(--accent-soft);background:#fff}
-.preview.on{display:block}
-.fname{font-size:.85rem;color:#6b6490;word-break:break-all;flex:1 1 140px}
 hr{border:0;border-top:1.5px solid var(--line);margin:26px 0 18px}
 .legal{margin:0 0 18px;color:#4a4468;font-size:.92rem}
 button{
@@ -156,19 +149,6 @@ button:disabled{opacity:.6;cursor:wait}
       </div>
 
       <div class="field">
-        <span class="lbl" id="foto-lbl">Sua foto *</span>
-        <span class="hint">Envie uma foto sua em PNG ou JPG, de boa qualidade (rosto nítido), com até 5 MB. Ela também poderá ser usada na arte oficial do evento caso você seja selecionado(a).</span>
-        <div class="file">
-          <label class="filebtn" id="filebtn">Escolher foto
-            <input id="foto" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" aria-labelledby="foto-lbl">
-          </label>
-          <img class="preview" id="preview" alt="Pré-visualização da foto">
-          <span class="fname" id="fname">Nenhum arquivo selecionado</span>
-        </div>
-        <div class="error" data-for="foto">Envie uma foto em PNG ou JPG, com até 5 MB.</div>
-      </div>
-
-      <div class="field">
         <label for="temas">Temas sobre os quais gostaria de falar *</label>
         <textarea id="temas"></textarea>
         <div class="error" data-for="temas">Informe os temas sobre os quais gostaria de falar.</div>
@@ -199,15 +179,12 @@ button:disabled{opacity:.6;cursor:wait}
 
 <script>
 (function(){
-  var MAX_MB=5, MAX_WORDS=400;
+  var MAX_WORDS=400;
   var form=document.getElementById('form');
   var send=document.getElementById('send');
   var status=document.getElementById('status');
   var cur=document.getElementById('curriculo');
   var counter=document.getElementById('counter');
-  var foto=document.getElementById('foto');
-  var preview=document.getElementById('preview');
-  var fname=document.getElementById('fname');
 
   function $(id){return document.getElementById(id)}
   function words(s){var m=s.trim().match(/\S+/g);return m?m.length:0}
@@ -220,28 +197,9 @@ button:disabled{opacity:.6;cursor:wait}
   cur.addEventListener('input',updateCounter);
   updateCounter();
 
-  function fotoOk(){
-    var f=foto.files&&foto.files[0];
-    if(!f)return false;
-    var okType=/^image\/(png|jpeg)$/.test(f.type)||/\.(png|jpe?g)$/i.test(f.name);
-    return okType&&f.size<=MAX_MB*1024*1024;
-  }
-
-  foto.addEventListener('change',function(){
-    var f=foto.files&&foto.files[0];
-    if(preview.src&&preview.dataset.url){URL.revokeObjectURL(preview.dataset.url);preview.dataset.url=''}
-    if(!f){preview.classList.remove('on');fname.textContent='Nenhum arquivo selecionado';return}
-    fname.textContent=f.name+' ('+(f.size/1048576).toFixed(1).replace('.',',')+' MB)';
-    if(fotoOk()){
-      var u=URL.createObjectURL(f);preview.dataset.url=u;preview.src=u;preview.classList.add('on');
-    }else{preview.classList.remove('on')}
-    flag('foto',!fotoOk());
-  });
-
   function flag(id,bad){
     var err=form.querySelector('.error[data-for="'+id+'"]');
-    if(id==='foto'){$('filebtn').classList.toggle('invalid',bad)}
-    else{$(id).classList.toggle('invalid',bad)}
+    $(id).classList.toggle('invalid',bad);
     if(err)err.classList.toggle('on',bad);
     return bad;
   }
@@ -256,15 +214,14 @@ button:disabled{opacity:.6;cursor:wait}
       ['instagram',$('instagram').value.replace(/@/g,'').trim().length<1],
       ['formacao',!$('formacao').value.trim()],
       ['curriculo',n<1||n>MAX_WORDS],
-      ['foto',!fotoOk()],
       ['temas',!$('temas').value.trim()]
     ];
     var first=null;
     checks.forEach(function(c){if(flag(c[0],c[1])&&!first)first=c[0]});
     if(first){
-      var el=first==='foto'?$('filebtn'):$(first);
+      var el=$(first);
       el.scrollIntoView({behavior:'smooth',block:'center'});
-      if(first!=='foto')el.focus({preventScroll:true});
+      el.focus({preventScroll:true});
       return false;
     }
     return true;
@@ -272,7 +229,7 @@ button:disabled{opacity:.6;cursor:wait}
 
   form.addEventListener('input',function(e){
     var id=e.target.id;
-    if(id&&id!=='foto'&&form.querySelector('.error.on[data-for="'+id+'"]'))flag(id,false);
+    if(id&&form.querySelector('.error.on[data-for="'+id+'"]'))flag(id,false);
   });
 
   form.addEventListener('submit',function(e){
@@ -286,29 +243,29 @@ button:disabled{opacity:.6;cursor:wait}
     send.disabled=true;send.textContent='Enviando...';
     status.className='status';
 
-    var fd=new FormData();
-    fd.append('Nome completo',nome);
-    fd.append('E-mail',email);
-    fd.append('WhatsApp',$('whatsapp').value.trim());
-    fd.append('Instagram',insta);
-    fd.append('Registro profissional',$('registro').value.trim()||vazio);
-    fd.append('Formação acadêmica',$('formacao').value.trim());
-    fd.append('Formação complementar',$('complementar').value.trim()||vazio);
-    fd.append('Experiências relevantes',$('experiencias').value.trim()||vazio);
-    fd.append('Mini currículo (vai para a arte oficial)',cur.value.trim());
-    fd.append('Número de palavras do mini currículo',String(words(cur.value)));
-    fd.append('Temas sobre os quais gostaria de falar',$('temas').value.trim());
-    fd.append('Autorização de uso de imagem','Sim, ao enviar o cadastro');
-    fd.append('Foto',foto.files[0],foto.files[0].name);
-    fd.append('_subject','CADASTRO DE PALESTRANTE - '+nome.toUpperCase());
-    fd.append('_replyto',email);
-    fd.append('_template','table');
-    fd.append('_captcha','false');
+    var payload={
+      'Nome completo':nome,
+      'E-mail':email,
+      'WhatsApp':$('whatsapp').value.trim(),
+      'Instagram':insta,
+      'Registro profissional':$('registro').value.trim()||vazio,
+      'Formação acadêmica':$('formacao').value.trim(),
+      'Formação complementar':$('complementar').value.trim()||vazio,
+      'Experiências relevantes':$('experiencias').value.trim()||vazio,
+      'Mini currículo (vai para a arte oficial)':cur.value.trim(),
+      'Número de palavras do mini currículo':String(words(cur.value)),
+      'Temas sobre os quais gostaria de falar':$('temas').value.trim(),
+      'Autorização de uso de imagem':'Sim, ao enviar o cadastro',
+      '_subject':'CADASTRO DE PALESTRANTE - '+nome.toUpperCase(),
+      '_replyto':email,
+      '_template':'table',
+      '_captcha':'false'
+    };
 
     fetch('https://formsubmit.co/ajax/eventosneosmode@gmail.com',{
       method:'POST',
-      headers:{'Accept':'application/json'},
-      body:fd
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(payload)
     }).then(function(r){return r.json()}).then(function(d){
       if(d&&(d.success===true||d.success==='true')){
         $('fields').style.display='none';
