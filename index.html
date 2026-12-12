@@ -115,6 +115,12 @@ button:disabled{opacity:.6;cursor:wait}
       </div>
 
       <div class="field">
+        <label for="cidade">Cidade onde reside *</label>
+        <input id="cidade" type="text" autocomplete="address-level2" placeholder="Ex.: Fortaleza - CE">
+        <div class="error" data-for="cidade">Informe a cidade onde você reside.</div>
+      </div>
+
+      <div class="field">
         <label for="registro">Registro profissional <small>(opcional)</small></label>
         <input id="registro" type="text" autocomplete="off" placeholder="Ex.: CRP 11/12345">
         <span class="hint">Se você tiver, informe o conselho e o número (ex.: CRM, CRP, CRN).</span>
@@ -128,24 +134,18 @@ button:disabled{opacity:.6;cursor:wait}
       </div>
 
       <div class="field">
-        <label for="complementar">Formação complementar <small>(opcional)</small></label>
-        <span class="hint">Ex.: curso de comunicação, certificações</span>
-        <textarea id="complementar"></textarea>
-      </div>
-
-      <div class="field">
-        <label for="experiencias">Experiências relevantes <small>(opcional)</small></label>
-        <span class="hint">Ex.: trabalhou em clínica, empresa ou projeto</span>
-        <textarea id="experiencias"></textarea>
+        <label for="adicionais">Informações adicionais <small>(opcional)</small></label>
+        <span class="hint">(Ex.: experiências relevantes, publicações, formação complementar etc.)</span>
+        <textarea id="adicionais"></textarea>
       </div>
 
       <div class="field">
         <label for="curriculo">Mini currículo *</label>
-        <span class="hint">Seu currículo resumido em tópicos, com até 110 palavras.</span>
+        <span class="hint">Seu currículo resumido em tópicos, com até 100 palavras.</span>
         <div class="notice"><strong>Atenção:</strong> este texto irá para a arte oficial do evento caso você seja selecionado(a). Escreva com cuidado e revise antes de enviar.</div>
         <textarea id="curriculo" class="big" placeholder="&bull; Graduado(a) em Psicologia&#10;&bull; Pós-graduado(a) em Saúde mental&#10;&bull; Atuante em Psicoterapia&#10;&bull; ..."></textarea>
-        <div class="counter" id="counter">0 palavras (máximo 110)</div>
-        <div class="error" data-for="curriculo">Informe seu mini currículo, com no máximo 110 palavras.</div>
+        <div class="counter" id="counter">0 palavras (máximo 100)</div>
+        <div class="error" data-for="curriculo">Informe seu mini currículo, com no máximo 100 palavras.</div>
       </div>
 
       <div class="field">
@@ -179,7 +179,7 @@ button:disabled{opacity:.6;cursor:wait}
 
 <script>
 (function(){
-  var MAX_WORDS=110;
+  var MAX_WORDS=100;
   var form=document.getElementById('form');
   var send=document.getElementById('send');
   var status=document.getElementById('status');
@@ -212,6 +212,7 @@ button:disabled{opacity:.6;cursor:wait}
       ['email',!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('email').value.trim())],
       ['whatsapp',digits.length<10||digits.length>13],
       ['instagram',$('instagram').value.replace(/@/g,'').trim().length<1],
+      ['cidade',!$('cidade').value.trim()],
       ['formacao',!$('formacao').value.trim()],
       ['curriculo',n<1||n>MAX_WORDS],
       ['temas',!$('temas').value.trim()]
@@ -248,10 +249,10 @@ button:disabled{opacity:.6;cursor:wait}
       'E-mail':email,
       'WhatsApp':$('whatsapp').value.trim(),
       'Instagram':insta,
+      'Cidade onde reside':$('cidade').value.trim(),
       'Registro profissional':$('registro').value.trim()||vazio,
       'Formação acadêmica':$('formacao').value.trim(),
-      'Formação complementar':$('complementar').value.trim()||vazio,
-      'Experiências relevantes':$('experiencias').value.trim()||vazio,
+      'Informações adicionais':$('adicionais').value.trim()||vazio,
       'Mini currículo (vai para a arte oficial)':cur.value.trim(),
       'Número de palavras do mini currículo':String(words(cur.value)),
       'Temas sobre os quais gostaria de falar':$('temas').value.trim(),
