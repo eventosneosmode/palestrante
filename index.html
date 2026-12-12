@@ -80,7 +80,7 @@ button:disabled{opacity:.6;cursor:wait}
   <h1>Quero ser palestrante</h1>
   <p class="lead">Preencha seus dados e enviaremos para a equipe de eventos da Neos.</p>
 
-  <form id="form" action="https://formsubmit.co/eventosneosmode@gmail.com" method="POST" novalidate>
+  <form id="form" action="https://formsubmit.co/a83d71089bc8ca3d85f75f2e99838643" method="POST" novalidate>
     <div id="fields">
       <div class="field">
         <label for="nome">Nome completo</label>
@@ -90,7 +90,7 @@ button:disabled{opacity:.6;cursor:wait}
 
       <div class="field">
         <label for="instagram">Instagram (@)</label>
-        <input id="instagram" name="Instagram (@)" type="text" autocapitalize="none" autocorrect="off" placeholder="@seuperfil" required>
+        <input id="instagram" name="Instagram" type="text" autocapitalize="none" autocorrect="off" placeholder="@seuperfil" required>
         <div class="error" data-for="instagram">Informe seu @ do Instagram.</div>
       </div>
 
@@ -104,13 +104,13 @@ button:disabled{opacity:.6;cursor:wait}
       <div class="field">
         <label for="complementar">Formação complementar <small>(opcional)</small></label>
         <span class="hint">Ex.: curso de comunicação, certificações</span>
-        <textarea id="complementar" name="Formação complementar (opcional)"></textarea>
+        <textarea id="complementar" name="Formação complementar"></textarea>
       </div>
 
       <div class="field">
         <label for="experiencias">Experiências relevantes <small>(opcional)</small></label>
         <span class="hint">Ex.: trabalhou em clínica, empresa ou projeto</span>
-        <textarea id="experiencias" name="Experiências relevantes (opcional)"></textarea>
+        <textarea id="experiencias" name="Experiências relevantes"></textarea>
       </div>
 
       <div class="field">
@@ -185,18 +185,30 @@ button:disabled{opacity:.6;cursor:wait}
     send.disabled=true;send.textContent='Enviando...';
     status.className='status';
 
-    fetch('https://formsubmit.co/ajax/eventosneosmode@gmail.com',{
+    var payload={
+      'Nome completo':nome,
+      'Instagram':document.getElementById('instagram').value.trim(),
+      'Formação acadêmica':document.getElementById('formacao').value.trim(),
+      'Formação complementar':document.getElementById('complementar').value.trim()||'Não informado',
+      'Experiências relevantes':document.getElementById('experiencias').value.trim()||'Não informado',
+      'Temas sobre os quais gostaria de falar':document.getElementById('temas').value.trim(),
+      '_subject':nome.toUpperCase()+' - PALESTRANTE',
+      '_template':'table',
+      '_captcha':'false'
+    };
+
+    fetch('https://formsubmit.co/ajax/a83d71089bc8ca3d85f75f2e99838643',{
       method:'POST',
-      headers:{'Accept':'application/json'},
-      body:new FormData(form)
+      headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body:JSON.stringify(payload)
     }).then(function(r){return r.json()}).then(function(d){
       if(d && (d.success===true||d.success==='true')){
         document.getElementById('fields').style.display='none';
         document.getElementById('done').style.display='block';
       }else{throw new Error('fail')}
     }).catch(function(){
-      /* Se o envio sem recarregar falhar, envia pelo método tradicional do formulário */
-      form.submit();
+      show('Não foi possível enviar agora. Confira sua conexão e tente de novo.','fail');
+      send.disabled=false;send.textContent='Enviar cadastro';
     });
   });
 })();
