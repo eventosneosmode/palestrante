@@ -141,11 +141,11 @@ button:disabled{opacity:.6;cursor:wait}
 
       <div class="field">
         <label for="curriculo">Mini currículo *</label>
-        <span class="hint">Seu currículo resumido em tópicos, com até 400 palavras.</span>
+        <span class="hint">Seu currículo resumido em tópicos, com até 110 palavras.</span>
         <div class="notice"><strong>Atenção:</strong> este texto irá para a arte oficial do evento caso você seja selecionado(a). Escreva com cuidado e revise antes de enviar.</div>
         <textarea id="curriculo" class="big" placeholder="&bull; Graduado(a) em Psicologia&#10;&bull; Pós-graduado(a) em Saúde mental&#10;&bull; Atuante em Psicoterapia&#10;&bull; ..."></textarea>
-        <div class="counter" id="counter">0 palavras (máximo 400)</div>
-        <div class="error" data-for="curriculo">Informe seu mini currículo, com no máximo 400 palavras.</div>
+        <div class="counter" id="counter">0 palavras (máximo 110)</div>
+        <div class="error" data-for="curriculo">Informe seu mini currículo, com no máximo 110 palavras.</div>
       </div>
 
       <div class="field">
@@ -179,7 +179,7 @@ button:disabled{opacity:.6;cursor:wait}
 
 <script>
 (function(){
-  var MAX_WORDS=400;
+  var MAX_WORDS=110;
   var form=document.getElementById('form');
   var send=document.getElementById('send');
   var status=document.getElementById('status');
